@@ -59,7 +59,9 @@ object GeoMath {
     /** Maps any angle onto [0, 360). */
     fun normalizeDegrees(degrees: Double): Double {
         val r = degrees % 360.0
-        return if (r < 0) r + 360.0 else r
+        val shifted = if (r < 0) r + 360.0 else r
+        // A tiny negative input (e.g. -1e-15) rounds up to exactly 360.0 when shifted.
+        return if (shifted >= 360.0) 0.0 else shifted
     }
 
     /** 8-point compass label for a bearing: N, NE, E, SE, S, SW, W, NW. */

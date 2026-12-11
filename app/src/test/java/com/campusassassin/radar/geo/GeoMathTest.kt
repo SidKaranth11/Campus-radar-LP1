@@ -76,6 +76,12 @@ class GeoMathTest {
     }
 
     @Test
+    fun normalizeNeverReturns360() {
+        assert(GeoMath.normalizeDegrees(-1e-15) < 360.0)
+        assert(GeoMath.normalizeDegrees(-1e-15) >= 0.0)
+    }
+
+    @Test
     fun compassPoints() {
         assertEquals("N", GeoMath.compassPoint(0.0))
         assertEquals("N", GeoMath.compassPoint(359.0))
