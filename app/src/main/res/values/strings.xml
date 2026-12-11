@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Campus Radar</string>
+    <string name="channel_hunt_name">Hunt tracking</string>
+    <string name="channel_hunt_description">Shown while the radar is tracking your location</string>
+    <string name="action_stop">Stop</string>
+</resources>

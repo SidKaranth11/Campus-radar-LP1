@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose draws everything; the platform theme only supplies window/system-bar defaults. -->
+    <style name="Theme.CampusRadar" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/radar_background</item>
+        <item name="android:navigationBarColor">@color/radar_background</item>
+        <item name="android:windowBackground">@color/radar_background</item>
+    </style>
+</resources>
