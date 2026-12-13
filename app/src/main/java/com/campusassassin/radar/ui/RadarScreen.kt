@@ -60,6 +60,7 @@ fun RadarScreen(
 ) {
     val context = LocalContext.current
     val snap by HuntState.state.collectAsState()
+    val prey by Prey.position.collectAsState()
 
     val compassPresent = remember { hasCompass(context) }
     var compassOn by rememberSaveable { mutableStateOf(true) }
@@ -163,7 +164,7 @@ fun RadarScreen(
 
         Text(
             text = "You   ${snap.position?.let(::formatLatLon) ?: "waiting for GPS…"}\n" +
-                "${Prey.NAME}  ${formatLatLon(Prey.position)}",
+                "${Prey.NAME}  ${formatLatLon(prey)}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -202,6 +203,10 @@ fun RadarScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // Visible only in debuggable builds (the GitHub-built APK), hidden in a release build.
+        if (isDebuggableBuild(context)) {
+            DevToolsPanel(userPosition = snap.position)
+        }
         Spacer(Modifier.height(8.dp))
     }
 }

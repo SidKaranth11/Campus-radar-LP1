@@ -1,5 +1,6 @@
 package com.campusassassin.radar.geo
 
+import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.pow
@@ -55,6 +56,33 @@ object GeoMath {
 
     fun bearingDegrees(from: LatLon, to: LatLon): Double =
         bearingDegrees(from.lat, from.lon, to.lat, to.lon)
+
+    /**
+     * The point reached by travelling [distanceMeters] from [from] along a great circle,
+     * starting in direction [bearingDegrees] (clockwise from true north). Inverse of
+     * [haversineMeters] + [bearingDegrees]. Used by the developer tools to drop the prey
+     * "80 m north-east of me".
+     *
+     *   φ2 = asin( sin φ1 · cos δ + cos φ1 · sin δ · cos θ )
+     *   λ2 = λ1 + atan2( sin θ · sin δ · cos φ1 , cos δ − sin φ1 · sin φ2 )      δ = d / R
+     */
+    fun destinationPoint(from: LatLon, bearingDegrees: Double, distanceMeters: Double): LatLon {
+        val phi1 = Math.toRadians(from.lat)
+        val lambda1 = Math.toRadians(from.lon)
+        val theta = Math.toRadians(bearingDegrees)
+        val delta = distanceMeters / EARTH_RADIUS_M
+
+        val sinPhi2 = sin(phi1) * cos(delta) + cos(phi1) * sin(delta) * cos(theta)
+        val phi2 = asin(sinPhi2.coerceIn(-1.0, 1.0))
+        val lambda2 = lambda1 + atan2(
+            sin(theta) * sin(delta) * cos(phi1),
+            cos(delta) - sin(phi1) * sin(phi2),
+        )
+
+        // Wrap longitude into [-180, 180).
+        val lon = ((Math.toDegrees(lambda2) + 540.0) % 360.0 + 360.0) % 360.0 - 180.0
+        return LatLon(Math.toDegrees(phi2), lon)
+    }
 
     /** Maps any angle onto [0, 360). */
     fun normalizeDegrees(degrees: Double): Double {

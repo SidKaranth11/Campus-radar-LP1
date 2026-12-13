@@ -41,18 +41,35 @@ object HuntState {
 
     /** Computes distance, bearing and zone for a (smoothed) position and publishes them. */
     fun publishFix(smoothed: LatLon, accuracyM: Float?): HuntSnapshot {
-        val distance = GeoMath.haversineMeters(smoothed, Prey.position)
-        val bearing = GeoMath.bearingDegrees(smoothed, Prey.position)
-        val next = _state.value.copy(
+        val current = _state.value
+        val next = withPrey(current, smoothed).copy(
             hunting = true,
-            position = smoothed,
             accuracyM = accuracyM,
-            distanceM = distance,
-            bearingDeg = bearing,
-            zone = Zone.fromDistance(distance),
-            fixCount = _state.value.fixCount + 1,
+            fixCount = current.fixCount + 1,
         )
         _state.value = next
         return next
+    }
+
+    /**
+     * The prey was moved (developer panel). Recompute distance, bearing and zone straight
+     * away from the last known position instead of waiting up to 3 s for the next GPS fix.
+     * Does nothing until the first fix has arrived; that fix will use the new prey anyway.
+     */
+    fun onPreyChanged() {
+        val current = _state.value
+        val position = current.position ?: return
+        _state.value = withPrey(current, position)
+    }
+
+    private fun withPrey(base: HuntSnapshot, position: LatLon): HuntSnapshot {
+        val prey = Prey.position.value
+        val distance = GeoMath.haversineMeters(position, prey)
+        return base.copy(
+            position = position,
+            distanceM = distance,
+            bearingDeg = GeoMath.bearingDegrees(position, prey),
+            zone = Zone.fromDistance(distance),
+        )
     }
 }

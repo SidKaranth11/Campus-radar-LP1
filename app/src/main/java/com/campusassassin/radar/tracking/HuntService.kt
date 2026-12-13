@@ -56,7 +56,8 @@ class HuntService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        fused = LocationServices.getFusedLocationProviderClient(this)
+        Prey.init(applicationContext)
+        fused =LocationServices.getFusedLocationProviderClient(this)
         notificationManager = getSystemService(NotificationManager::class.java)
         createChannel()
     }
