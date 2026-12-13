@@ -2,7 +2,7 @@
 
 Video of the working of apk: https://drive.google.com/file/d/1h-CEIdGoLrHopUjatDslHK87Nbycdk8Z/view?usp=sharing 
 
-(Might have to download due to large size)
+(Might have to download due to large size, I just set some different prey locations and walked around a bit)
 
 A map-free GPS radar for Android, built with **Kotlin + Jetpack Compose**.
 You are the dot in the centre. Your prey is a blip placed by real distance and direction.
