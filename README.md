@@ -1,14 +1,16 @@
 # Campus Radar (Campus Assassin – GPS Radar mini project)
 
+Video of the working of apk: https://drive.google.com/file/d/1h-CEIdGoLrHopUjatDslHK87Nbycdk8Z/view?usp=sharing 
+
+(Might have to download due to large size)
+
 A map-free GPS radar for Android, built with **Kotlin + Jetpack Compose**.
 You are the dot in the centre. Your prey is a blip placed by real distance and direction.
 Tracking runs in a **foreground service**, so it keeps working when the app is minimised.
 
-| Idle / searching | Hunting (Warm zone) |
-|---|---|
-| _add screenshot_ | _add screenshot_ |
 
-> **Before you demo:** open `app/src/main/java/com/campusassassin/radar/tracking/Prey.kt`
+
+> **Before you demo:** open `app/src/main/java/com/campusassassin/radar/tracking/Prey.kt`(can do this or use the developer tools described later)
 > and replace the placeholder latitude/longitude with a real spot on your campus.
 
 ---
@@ -124,6 +126,34 @@ A phone or emulator with Google Play services is needed for `FusedLocationProvid
    ./gradlew testDebugUnitTest
    ```
 
+### Developer tools (in-app prey control)
+
+Added later for smoother testing experience
+
+This section allows us to change the location of the prey to test the finding feature.
+
+Debug builds, including the APK built by the GitHub workflow, show a **DEVELOPER TOOLS** card at the
+bottom of the radar screen. Tap **Show** to open it. A release build hides it.
+
+* **Set prey coordinates:** type a latitude and longitude, or paste a pair copied from Google Maps
+  (`12.971599, 77.594566`) into the latitude box and leave longitude empty, then tap **Apply**.
+  **Reset default** goes back to the coordinate hardcoded in `Prey.kt`.
+* **Place prey near me:** choose a direction (N, NE, E, ...), then tap a distance chip. The prey is dropped that far
+  from your current position, so every zone can be tested while standing still:
+
+*(The prey's default location is hardcoded in Prey.kt. The Developer tools panel (debug builds only) can temporarily override it for testing, and "Reset default" restores the hardcoded value.)
+
+ * Hot, Warm or Cold assigned depending on the distance from prey.
+
+  Hot:0m-100m
+  Warm:100m-500m
+  Cold:500m+
+  (assumed for a small campus setting).
+  
+  Placing the prey "N" of you and then turning the phone is the quickest compass test. Chips need a GPS fix first.
+* The prey position is saved on the phone, so it survives restarts. 
+* The "near me" distance is measured from your smoothed position, so it can drift a few metres as you move.
+
 ### Testing without walking around campus
 * **Emulator:** *Extended controls (⋯) → Location*. Enter a point, or load a GPX/KML route and press play.
   Set a point about 700 m from the prey (Cold), then 300 m (Warm), then 50 m (Hot).
@@ -137,15 +167,15 @@ A phone or emulator with Google Play services is needed for `FusedLocationProvid
 ```
 app/src/main/java/com/campusassassin/radar/
   MainActivity.kt
-  geo/       GeoMath.kt  Zone.kt  PositionFilter.kt          (pure Kotlin, unit-tested)
+  geo/       GeoMath.kt  Zone.kt  PositionFilter.kt  CoordinateParser.kt         (pure Kotlin, unit-tested)
   tracking/  Prey.kt  HuntState.kt  HuntService.kt           (service + shared state)
   sensors/   Compass.kt
-  ui/        AppRoot.kt  PermissionScreen.kt  RadarScreen.kt  RadarView.kt  Theme.kt
+  ui/        AppRoot.kt  PermissionScreen.kt  RadarScreen.kt  RadarView.kt  Theme.kt  DevToolsPanel.kt
 app/src/test/ ...                                             (GeoMath, Zone, filters)
 ```
 
 ## Known limitations / next steps
-* Prey position is hardcoded (by design for this milestone). Next: fetch the prey's live position from a server.
+* Prey position(default) is hardcoded (by design for this milestone). Next: fetch the prey's live position from a server.
 * Moving average adds a little lag; replace with a Kalman filter that weights fixes by their accuracy.
 * Radar range is fixed at 600 m; a zoom control would help at close range.
 * Portrait only.
@@ -153,3 +183,5 @@ app/src/test/ ...                                             (GeoMath, Zone, fi
 ## Submission
 * **Repo link:** _paste your GitHub URL here_
 * **APK:** build with the steps above and attach `app-debug.apk` (or add it to a GitHub Release).
+
+
